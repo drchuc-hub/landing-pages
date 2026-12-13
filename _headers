@@ -1,0 +1,22 @@
+# Chặn Google lập chỉ mục PDF ebook tặng + trang cảm ơn (Bác sĩ Chúc duyệt 13/12/2026).
+# File tĩnh được Cloudflare trả TRƯỚC khi chạy _worker.js, nên header phải khai báo ở đây.
+# (_worker.js gắn header tương tự cho trang cảm ơn rơi về WordPress.)
+# Hoàn tác: xoá file này rồi push.
+
+/tai-ve/*
+  X-Robots-Tag: noindex
+
+/*.pdf
+  X-Robots-Tag: noindex
+
+/cam-on*
+  X-Robots-Tag: noindex
+
+/ebook-cam-on*
+  X-Robots-Tag: noindex
+
+/khi-cong-truong-tho-cam-on*
+  X-Robots-Tag: noindex
+
+/tho-sau-song-khoe-cam-on*
+  X-Robots-Tag: noindex
