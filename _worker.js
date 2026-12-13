@@ -73,10 +73,25 @@ export default {
        (sự cố /cam-on-tai-lieu-mat-co/ ngày 21/07/2026). */
     try {
       const assetResp = await env.ASSETS.fetch(request);
-      if (assetResp.status !== 404) return assetResp;
+      if (assetResp.status !== 404) return withRobots(assetResp, url.pathname);
     } catch (e) {
       // ASSETS lỗi hoặc thiếu binding → rơi xuống origin
     }
-    return fetch(request);
+    return withRobots(await fetch(request), url.pathname);
   },
 };
+
+/* ── Chặn Google lập chỉ mục file PDF ebook + trang cảm ơn (13/12/2026) ──
+   PDF ebook tặng (/tai-ve/*, *.pdf) và trang cảm ơn (/cam-on*, /*-cam-on*)
+   là đích của phễu sau khi để lại email. Nếu Google lập chỉ mục, người đọc
+   tải được tài liệu mà không qua form → phễu rò. Thêm header
+   X-Robots-Tag: noindex (hoạt động cả với PDF, nơi không gắn được thẻ meta).
+   Hoàn tác: xoá hàm này và trả lại assetResp / fetch(request) như cũ. */
+function withRobots(resp, pathname) {
+  const p = pathname.toLowerCase();
+  const block = p.endsWith('.pdf') || p.startsWith('/tai-ve/') || /^\/([a-z0-9-]*-)?cam-on/.test(p);
+  if (!block) return resp;
+  const out = new Response(resp.body, resp);
+  out.headers.set('X-Robots-Tag', 'noindex');
+  return out;
+}
